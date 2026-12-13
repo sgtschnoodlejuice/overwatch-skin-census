@@ -50,17 +50,22 @@ docs/dash-runtime.js        Small runtime: loads the CSVs, recomputes derived ta
 Requires Python 3.10+ and no third-party packages.
 
 ```bash
-python pipeline/build_dataset.py            # fetch the wiki and rebuild data/skins.csv
+python pipeline/build_dataset.py            # fetch the wiki, rebuild data/ and copy it to docs/data/
 python pipeline/build_dataset.py --cached   # rebuild from the cached raw pages in data/raw/
-cp data/*.csv docs/data/
 python -m http.server --directory docs 8000 # open http://localhost:8000
 ```
+
+### Monthly refresh
+
+A [GitHub Actions workflow](.github/workflows/refresh-data.yml) re-scrapes the wiki at 09:00 UTC on the 1st of every month. It commits the new data, and GitHub Pages republishes the dashboard with it. The "as of" date on the page comes from `data/meta.json`, so it always matches the data. To run it now, use **Actions → Refresh data → Run workflow**.
+
+The pipeline refuses to write output if it parses fewer than 1,000 skins, which protects the dataset if the wiki's layout changes. When a new hero gets a skin list, the run raises a warning until their release date is added to `pipeline/release_dates.json`. Until then that hero is left out.
 
 ## Assumptions and limits
 
 - **This is not revenue.** Blizzard doesn't publish skin sales, so the figures are what it would *cost* to buy each skin, not what each hero has earned.
 - **Prices** are the US prices the wiki lists. Coin costs use the chosen bundle's price per coin and ignore leftover coins. Mythic skins are priced at their 50-prism base level.
-- **The Ultimate Battle Pass Bundle price ($39.99) is an assumed placeholder.** The wiki doesn't list it.
+- **The Ultimate Battle Pass Bundle is priced at $39.99.** The wiki doesn't list it; the price was supplied separately.
 - **Twitch Drop watch times** use the wiki's general "1–3 hours per drop", not exact figures per drop.
 - **Left out of cost:** skins bought with Credits (earned free in-game), unpriced event and collaboration rewards, and unavailable skins. D.Mon and Doctrine had no skin lists on the wiki yet.
 

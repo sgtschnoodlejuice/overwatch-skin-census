@@ -18,6 +18,7 @@ import csv
 import datetime as dt
 import json
 import re
+import shutil
 import time
 import unicodedata
 import urllib.parse
@@ -27,9 +28,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "data" / "skins.csv"
+META = ROOT / "data" / "meta.json"
+PUBLISH_DIR = ROOT / "docs" / "data"  # copies served by the GitHub Pages dashboard
 API = "https://overwatch.fandom.com/api.php"
 USER_AGENT = "overwatch-skin-census/1.0 (portfolio data project)"
-SNAPSHOT_DATE = dt.date(2026, 12, 13)  # date the wiki was read
 
 RARITY = {"c": "Common", "r": "Rare", "e": "Epic", "l": "Legendary", "u": "Ultra", "m": "Mythic"}
 
@@ -185,13 +187,14 @@ def parse_battle_pass(text: str):
 
 # --------------------------------------------------------------------------- build
 
-def build(raw: dict) -> list[dict]:
+def build(raw: dict, snapshot: dt.date) -> tuple[list[dict], list[str]]:
     roles = parse_roles(raw["heroes_page"])
     meta = json.loads((ROOT / "pipeline" / "release_dates.json").read_text(encoding="utf-8"))
+    missing = sorted(h for h, table in raw["skin_tables"].items() if table.strip() and "{{CPB" in table and h not in meta)
 
     def hero_info(hero):
         released = meta[hero]
-        years = (SNAPSHOT_DATE - dt.date.fromisoformat(released)).days / 365.25
+        years = (snapshot - dt.date.fromisoformat(released)).days / 365.25
         return released, round(years, 2)
 
     rows = []
@@ -244,22 +247,39 @@ def build(raw: dict) -> list[dict]:
                 rows.append(dict(hero=hero, role=roles.get(hero, ""), skin=re.sub("<[^>]+>", "", name).strip() + suffix,
                                  rarity="Epic", collection="owl_team", currency="league_tokens", price=price,
                                  season="", track="", season_premium_skins="", released=released, years=years))
-    return rows
+    return rows, missing
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--cached", action="store_true", help="reuse data/raw instead of fetching")
     args = ap.parse_args()
-    raw = load_cached() if args.cached else fetch_all()
-    rows = build(raw)
+    if args.cached:
+        raw = load_cached()
+        snapshot = dt.date.fromisoformat(json.loads(META.read_text(encoding="utf-8"))["snapshot_date"])
+    else:
+        raw = fetch_all()
+        snapshot = dt.date.today()
+    rows, missing = build(raw, snapshot)
+    if len(rows) < 1000:
+        raise SystemExit(f"Only {len(rows)} skins parsed; the wiki layout may have changed. Not writing output.")
+
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with OUT.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
+    META.write_text(json.dumps({"snapshot_date": snapshot.isoformat(), "skins": len(rows),
+                                "heroes_missing_release_date": missing}, indent=1) + "\n", encoding="utf-8")
+    PUBLISH_DIR.mkdir(parents=True, exist_ok=True)
+    for src in (OUT, ROOT / "data" / "prices.csv", META):
+        shutil.copyfile(src, PUBLISH_DIR / src.name)
+
     counts = collections.Counter(r["collection"] for r in rows)
-    print(f"Wrote {len(rows)} skins to {OUT.relative_to(ROOT)}: {dict(counts)}")
+    print(f"Wrote {len(rows)} skins to {OUT.relative_to(ROOT)} (snapshot {snapshot}): {dict(counts)}")
+    if missing:
+        print("WARNING: heroes with skins but no release date in pipeline/release_dates.json "
+              f"(left out until added): {', '.join(missing)}")
 
 
 if __name__ == "__main__":

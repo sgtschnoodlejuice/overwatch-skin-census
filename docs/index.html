@@ -110,7 +110,7 @@
   <header class="ow-head" id="top">
     <h1>Overwatch Skin Census</h1>
     <p class="ow-lede" id="takeaway"><b data-draw="leader-name" data-source="leader" data-field="hero" data-row="0">—</b> has the most skins at <b data-draw="leader-total" data-source="leader" data-field="total" data-row="0">—</b>, and <b data-draw="money-name" data-source="money_leader" data-field="hero" data-row="0">—</b> has the most expensive set: <b data-draw="money-usd" data-source="money_leader" data-field="usd_total" data-row="0">—</b> to buy every priced skin. Heroes added since Overwatch 2 launched get <b data-draw="ow2-paid" data-source="eras" data-field="avg_paid_per_year" data-where="era=Overwatch 2 era">—</b> new skins a year on average, compared with <b data-draw="launch-paid" data-source="eras" data-field="avg_paid_per_year" data-where="era=Launch roster">—</b> for the launch roster.</p>
-    <p class="ow-note">Skins and prices listed on the Overwatch Fandom wiki as of 13 Dec 2026. <a class="repo-link" href="https://github.com/sgtschnoodlejuice/overwatch-skin-census">How it was built</a></p>
+    <p class="ow-note">Skins and prices listed on the Overwatch Fandom wiki as of <span class="snapshot-date">13 Dec 2026</span>. <a class="repo-link" href="https://github.com/sgtschnoodlejuice/overwatch-skin-census">How it was built</a></p>
     <div class="ow-filters" id="filters">
       <label class="ow-ctl" for="view-filter">Skins
         <select class="dash-select" id="view-filter" aria-label="Which skins to show">
@@ -129,7 +129,7 @@
       <label class="ow-ctl ow-view-hero" for="bp-price">Battle Pass
         <select class="dash-select" id="bp-price" aria-label="How Battle Pass skins are priced">
           <option value="premium">Premium pass · 1,000 coins</option>
-          <option value="ultimate">Ultimate bundle · $39.99 (assumed)</option>
+          <option value="ultimate">Ultimate bundle · $39.99</option>
           <option value="none">Leave out</option>
         </select>
       </label>
@@ -196,7 +196,7 @@
       <p class="ow-note ow-view-hero">Coin skins, Mythic skins and Battle Pass skins, converted to US dollars. A Battle Pass skin's price is the pass price split across the skins on that season's premium track. Free-track skins cost nothing.</p>
       <p class="ow-note ow-view-owl">Every League token skin, converted to US dollars at the token bundle picked above.</p>
     </div>
-    <p class="ow-callout">Blizzard doesn't publish skin sales, so nobody outside the company knows which hero has actually earned the most. This ranks the price tag of each hero's skins, which is the closest figure the wiki supports. The Ultimate Battle Pass price of $39.99 is an assumption, not a wiki figure.</p>
+    <p class="ow-callout">Blizzard doesn't publish skin sales, so nobody outside the company knows which hero has actually earned the most. This ranks the price tag of each hero's skins, which is the closest figure the wiki supports.</p>
     <div class="ow-legend" aria-hidden="true">
       <span class="ow-view-hero"><i style="background:var(--r-legendary)"></i>Coin skins</span>
       <span class="ow-view-hero"><i style="background:var(--r-mythic)"></i>Mythic skins</span>
@@ -343,10 +343,10 @@
   <details id="notes">
     <summary>How these numbers were counted</summary>
     <ul>
-      <li>Hero skins: each hero's skin table on the Overwatch Fandom wiki (Heroes skins page), read 13 Dec 2026. A skin's rarity and price come from the table heading it sits under.</li>
+      <li>Hero skins: each hero's skin table on the Overwatch Fandom wiki (Heroes skins page), read <span class="snapshot-date">13 Dec 2026</span>. A skin's rarity and price come from the table heading it sits under.</li>
       <li>Overwatch League token skins: the wiki's OWL Skins (Overwatch 1) and (Overwatch 2) pages, which give every hero a home and away skin for each team (100 tokens each in Overwatch 1, 150 in Overwatch 2), plus the All-Star and other token skins in the hero tables. Tokens were retired on 9 Dec 2024.</li>
       <li>Token watch hours use the wiki's rate of 3 League tokens per hour watched on the official Twitch channel.</li>
-      <li>Battle Pass skins are matched to their season and track using the wiki's Battle Pass tier lists. A premium-track skin costs the pass price divided by the premium-track skins that season. 15 skins the tier lists don't name are assumed to be premium skins in a pass with the average of 6 premium skins. The Premium pass is 1,000 coins (wiki). The Ultimate bundle's $39.99 is an assumed price.</li>
+      <li>Battle Pass skins are matched to their season and track using the wiki's Battle Pass tier lists. A premium-track skin costs the pass price divided by the premium-track skins that season. 15 skins the tier lists don't name are assumed to be premium skins in a pass with the average of 6 premium skins. The Premium pass is 1,000 coins and the Ultimate Battle Pass Bundle is $39.99.</li>
       <li>Twitch Drop skins: Overwatch Champions Series home and away team skins plus skins listed under Twitch Drops in the hero tables. The wiki gives 1 to 3 hours per drop, not exact figures per skin. Skins sold for Twitch Bits are not counted as watch-time skins.</li>
       <li>Coin cost converts at the chosen bundle's rate per coin, ignoring leftover coins. Mythic skins are priced at their 50-prism base level. Coin, prism and token bundle prices are US prices from the wiki.</li>
       <li>Left out of cost: Credit skins (earned free in-game), event and collaboration rewards with no listed price, and skins marked unavailable. D.Mon and Doctrine have no skin lists on the wiki yet. Roles and release dates come from the wiki's Heroes page.</li>
@@ -529,7 +529,7 @@ dash.calc('bundle_compare', {
 
 dash.calc('pass_compare', {
   title: 'Battle Pass skin cost under each pass price',
-  description: 'Cost of every premium-track Battle Pass skin for the heroes shown: the pass price divided by that season\'s premium-track skins, summed. Premium uses 1,000 coins at the chosen coin bundle; Ultimate uses an assumed $39.99.',
+  description: 'Cost of every premium-track Battle Pass skin for the heroes shown: the pass price divided by that season\'s premium-track skins, summed. Premium uses 1,000 coins at the chosen coin bundle; Ultimate uses $39.99.',
   inputs: ['skins', 'bundles'],
   fn: (skins, prices) => {
     const p = dash.params(); const role = p.role || '';
@@ -543,7 +543,7 @@ dash.calc('pass_compare', {
     return [
       {pass: 'Free track', skins: bp.length - prem.length, usd: 0},
       {pass: 'Premium pass', skins: prem.length, usd: sum(Number(premium.amount) * perCoin)},
-      {pass: 'Ultimate bundle (assumed)', skins: prem.length, usd: sum(Number(ultimate.usd))}
+      {pass: 'Ultimate bundle', skins: prem.length, usd: sum(Number(ultimate.usd))}
     ];
   }
 });
@@ -889,9 +889,17 @@ dash.draw('twitch-chart', (el) => {
 </script>
 
 <footer class="site-foot">
-  <p>Data from the <a href="https://overwatch.fandom.com/wiki/Heroes_skins">Overwatch Fandom wiki</a>, available under CC BY-SA 3.0, read on 13 Dec 2026. Unofficial fan project, not affiliated with or endorsed by Blizzard Entertainment. Overwatch is a trademark of Blizzard Entertainment, Inc.</p>
+  <p>Data from the <a href="https://overwatch.fandom.com/wiki/Heroes_skins">Overwatch Fandom wiki</a>, available under CC BY-SA 3.0, read on <span class="snapshot-date">13 Dec 2026</span>. Unofficial fan project, not affiliated with or endorsed by Blizzard Entertainment. Overwatch is a trademark of Blizzard Entertainment, Inc.</p>
   <p>Source code, data pipeline and methodology: <a href="https://github.com/sgtschnoodlejuice/overwatch-skin-census">github.com/sgtschnoodlejuice/overwatch-skin-census</a></p>
 </footer>
+<script>
+  // Show the date the data was last pulled from the wiki (written by the pipeline).
+  fetch('data/meta.json').then((r) => r.json()).then((m) => {
+    const d = new Date(m.snapshot_date + 'T00:00:00Z');
+    const text = d.toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'});
+    document.querySelectorAll('.snapshot-date').forEach((el) => { el.textContent = text; });
+  }).catch(() => {});
+</script>
 </main>
 </body>
 </html>

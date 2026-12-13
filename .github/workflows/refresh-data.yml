@@ -1,0 +1,66 @@
+name: Refresh data
+
+# Re-scrape the Overwatch Fandom wiki once a month and publish the new dataset.
+on:
+  schedule:
+    - cron: "0 9 1 * *"   # 09:00 UTC on the 1st of every month
+  workflow_dispatch:        # allow a manual run from the Actions tab
+
+permissions:
+  contents: write           # commit the refreshed data
+  pages: write              # ask GitHub Pages to rebuild
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Scrape the wiki and rebuild the dataset
+        run: python pipeline/build_dataset.py
+
+      - name: Report results
+        run: |
+          python - <<'EOF'
+          import json, os
+          meta = json.load(open("data/meta.json"))
+          lines = [f"**Snapshot:** {meta['snapshot_date']}", f"**Skins:** {meta['skins']:,}"]
+          missing = meta["heroes_missing_release_date"]
+          if missing:
+              msg = "New heroes need a release date in pipeline/release_dates.json: " + ", ".join(missing)
+              print(f"::warning::{msg}")
+              lines.append(f"**Action needed:** {msg}")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("\n\n".join(lines) + "\n")
+          EOF
+          git diff --stat -- data docs/data >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Commit and push if anything changed
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs/data
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "Refresh skin data ($(date -u +%Y-%m-%d))"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Rebuild GitHub Pages
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages will rebuild on its own."

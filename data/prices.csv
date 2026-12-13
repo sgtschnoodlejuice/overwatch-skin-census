@@ -13,7 +13,7 @@ tokens,400 tokens,400,23.99,
 tokens,900 tokens,900,47.99,
 tokens,"2,600 tokens",2600,119.99,
 pass,Premium Battle Pass,1000,,"Priced in coins, converted at the chosen coin bundle"
-pass,Ultimate Battle Pass Bundle,0,39.99,"Assumed price, not from the wiki"
+pass,Ultimate Battle Pass Bundle,0,39.99,Ultimate Battle Pass Bundle price in US dollars
 watch,Hours per Twitch drop (low),1,,Wiki: each drop usually takes 1-3 hours
 watch,Hours per Twitch drop (typical),2,,Midpoint of the wiki's 1-3 hours
 watch,Hours per Twitch drop (high),3,,Wiki: each drop usually takes 1-3 hours
