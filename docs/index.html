@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Overwatch Skin Census</title>
+<meta name="description" content="Every Overwatch hero skin counted by rarity, price, Battle Pass, Overwatch League tokens and Twitch Drop watch time, from the Overwatch Fandom wiki.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap">
+<style>
+  /* Theme tokens: light by default, dark when the system asks for it */
+  :root {
+    --color-bg:#f6f7f9; --color-panel:#ffffff; --color-fg:#17191f; --color-fg-muted:#5b6170; --color-border-line:#dfe2e8;
+    --color-ok:#1f9d55; --color-warn:#c27c0e; --color-bad:#d64045;
+    --accent:#e8792b; --accent-2:#3d8bfd; --accent-3:#a25ddc;
+    --cds-chart-muted:#b9bec8; --cds-chart-grid:#e6e8ec; --cds-chart-axis:#c9cdd5; --cds-chart-reference:#8a909c;
+    --cds-text-secondary:#5b6170; --cds-surface-popover:#ffffff; --cds-border:#dfe2e8; --cds-shadow-popover:0 6px 24px rgba(20,24,35,.14);
+    --font-anthropic-sans:"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-anthropic-serif:"Source Serif 4", Georgia, "Times New Roman", serif;
+    --cds-font-size-caption:12.5px; --cds-font-size-body:14px; --cds-font-size-heading:17px; --cds-font-size-title:clamp(26px, 4vw, 34px);
+    --cds-font-weight-medium:600;
+    --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:12px; --cds-gap-lg:16px; --cds-gap-xl:28px;
+    --cds-pad-sm:8px; --cds-pad-md:12px; --cds-pad-lg:18px; --cds-radius:10px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-bg:#0f1116; --color-panel:#171a21; --color-fg:#eceef2; --color-fg-muted:#9aa1ae; --color-border-line:#2a2f3a;
+      --accent:#f0914a; --accent-2:#5b9dff; --accent-3:#b77ee6;
+      --cds-chart-muted:#4a505c; --cds-chart-grid:#262a33; --cds-chart-axis:#3a404c; --cds-chart-reference:#7d8594;
+      --cds-text-secondary:#9aa1ae; --cds-surface-popover:#1f232c; --cds-border:#323845; --cds-shadow-popover:0 6px 24px rgba(0,0,0,.5);
+      color-scheme: dark;
+    }
+  }
+  html { background:var(--color-bg); }
+  body { margin:0; background:var(--color-bg); color:var(--color-fg); font-family:var(--font-anthropic-sans); font-size:var(--cds-font-size-body); }
+  .page { max-width:1180px; margin:0 auto; padding-block:32px 48px;
+          padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+  .site-foot { margin-top:40px; padding-top:16px; border-top:1px solid var(--color-border-line); font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); line-height:1.6; }
+  .site-foot a, .repo-link { color:var(--accent-2); }
+  .repo-link { font-size:var(--cds-font-size-caption); }
+  .dash-select { font:inherit; font-size:var(--cds-font-size-caption); color:var(--color-fg); background-color:var(--color-panel);
+                 border:1px solid var(--color-border-line); border-radius:7px; padding:5px 26px 5px 9px; appearance:none; cursor:pointer;
+                 background-image:linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+                 background-position:calc(100% - 13px) 55%, calc(100% - 9px) 55%; background-size:4px 4px; background-repeat:no-repeat; }
+  .dash-select:focus-visible { outline:2px solid var(--accent-2); outline-offset:1px; }
+  .dash-skeleton { color:transparent !important; background:var(--color-border-line); border-radius:6px; min-width:3ch; display:inline-block; }
+  @media (prefers-reduced-motion: no-preference) { .dash-skeleton { animation:pulse 1.2s ease-in-out infinite; } }
+  @keyframes pulse { 50% { opacity:.5; } }
+</style>
+<script>window.DASH_DEFAULTS = {view:'hero', role:'', bp_price:'premium', coin_bundle:11600, prism_bundle:100, token_bundle:2600};</script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="dash-runtime.js"></script>
+<script>dash._source('skins', 'data/skins.csv'); dash._source('bundles', 'data/prices.csv');</script>
+</head>
+<body>
+<main class="page">
+<style>
+  .ow { --r-common:#8b93a1; --r-rare:#3d8bfd; --r-epic:#a25ddc; --r-legendary:#e3a21a; --r-ultra:#14b8a6; --r-mythic:#e5484d; --r-pass:#2fb37a; --r-token:#5b6ee1;
+        display:flex; flex-direction:column; gap:var(--cds-gap-xl); font-family:var(--font-anthropic-sans); color:var(--color-fg); }
+  .ow h1 { font-family:var(--font-anthropic-serif); font-weight:400; font-size:var(--cds-font-size-title); margin:0; text-wrap:balance; }
+  .ow h2 { font-size:var(--cds-font-size-heading); font-weight:var(--cds-font-weight-medium); margin:0; text-wrap:balance; }
+  .ow p { margin:0; }
+  .ow-lede { color:var(--color-fg-muted); max-width:72ch; line-height:1.5; }
+  .ow-lede b { color:var(--color-fg); font-weight:var(--cds-font-weight-medium); }
+  .ow-head { display:flex; flex-direction:column; gap:var(--cds-gap-sm); }
+  .ow-filters { display:flex; flex-wrap:wrap; gap:var(--cds-gap-sm) var(--cds-gap-lg); align-items:center; }
+  .ow-tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:var(--cds-gap-md); }
+  .ow-card { background:var(--color-panel); border:1px solid var(--color-border-line); border-radius:var(--cds-radius); padding:var(--cds-pad-lg); min-width:0; display:flex; flex-direction:column; gap:var(--cds-gap-sm); }
+  .ow-tile .ow-num { font-family:var(--font-anthropic-serif); font-weight:400; font-size:var(--cds-font-size-title); font-variant-numeric:tabular-nums; line-height:1.1; }
+  .ow-label { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); text-transform:uppercase; letter-spacing:.06em; }
+  .ow-note { font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); line-height:1.45; max-width:80ch; }
+  .ow-grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:var(--cds-gap-md); }
+  .ow-section-title { display:flex; flex-direction:column; gap:var(--cds-gap-xs); }
+  .ow-chart { position:relative; width:100%; min-height:180px; }
+  .ow-chart svg { display:block; width:100%; overflow:visible; }
+  .ow-chart text { font-size:var(--cds-font-size-caption); fill:var(--cds-text-secondary); font-variant-numeric:tabular-nums; }
+  .ow-chart .ow-strong { fill:var(--color-fg); }
+  .ow-chart .domain, .ow-chart .tick line { stroke:var(--cds-chart-grid); }
+  .ow-tip { position:absolute; pointer-events:none; background:var(--cds-surface-popover); border:1px solid var(--cds-border); box-shadow:var(--cds-shadow-popover);
+            border-radius:var(--cds-radius); padding:6px 9px; font-size:var(--cds-font-size-caption); color:var(--color-fg); white-space:nowrap; z-index:5; line-height:1.45; }
+  .ow-tip b { font-weight:var(--cds-font-weight-medium); }
+  .ow-legend { display:flex; flex-wrap:wrap; gap:var(--cds-gap-sm) var(--cds-gap-md); font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); }
+  .ow-legend span { display:inline-flex; align-items:center; gap:6px; }
+  .ow-legend i { width:10px; height:10px; border-radius:2px; display:inline-block; }
+  .ow-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--cds-gap-sm); }
+  .ow-ctl { display:flex; align-items:center; gap:var(--cds-gap-sm); font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); }
+  .ow-tablewrap { overflow-x:auto; max-width:100%; }
+  .ow > *, .ow-card > *, .ow-grid2 > * { min-width:0; max-width:100%; }
+  .ow table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; font-size:var(--cds-font-size-body); }
+  .ow th, .ow td { padding:6px 10px; text-align:right; border-bottom:1px solid var(--color-border-line); white-space:nowrap; }
+  .ow th:first-child, .ow td:first-child, .ow th.ow-l, .ow td.ow-l { text-align:left; }
+  .ow th { font-weight:var(--cds-font-weight-medium); font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); background:var(--color-panel); }
+  .ow th button { all:unset; cursor:pointer; display:inline-flex; gap:4px; align-items:center; }
+  .ow th button:focus-visible { outline:2px solid var(--r-rare); outline-offset:2px; border-radius:3px; }
+  .ow th button::after { content:"↕"; opacity:.35; }
+  .ow th[aria-sort="descending"] button::after { content:"↓"; opacity:1; }
+  .ow th[aria-sort="ascending"] button::after { content:"↑"; opacity:1; }
+  .ow th[aria-sort="descending"], .ow th[aria-sort="ascending"] { color:var(--color-fg); }
+  .ow tbody tr:hover td { background:color-mix(in srgb, var(--color-fg) 5%, transparent); }
+  .ow details summary { cursor:pointer; color:var(--color-fg-muted); font-size:var(--cds-font-size-caption); }
+  .ow details ul { margin:var(--cds-gap-sm) 0 0; padding-left:1.2em; color:var(--color-fg-muted); font-size:var(--cds-font-size-caption); line-height:1.6; max-width:85ch; }
+  .ow-callout { border-left:3px solid var(--color-warn); padding:var(--cds-pad-sm) var(--cds-pad-md); font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); line-height:1.5; background:color-mix(in srgb, var(--color-warn) 8%, transparent); border-radius:0 var(--cds-radius) var(--cds-radius) 0; }
+  .ow:not(.is-owl) .ow-view-owl { display:none; }
+  .ow.is-owl .ow-view-hero { display:none; }
+</style>
+
+<div class="ow" id="ow-root">
+  <header class="ow-head" id="top">
+    <h1>Overwatch Skin Census</h1>
+    <p class="ow-lede" id="takeaway"><b data-draw="leader-name" data-source="leader" data-field="hero" data-row="0">—</b> has the most skins at <b data-draw="leader-total" data-source="leader" data-field="total" data-row="0">—</b>, and <b data-draw="money-name" data-source="money_leader" data-field="hero" data-row="0">—</b> has the most expensive set: <b data-draw="money-usd" data-source="money_leader" data-field="usd_total" data-row="0">—</b> to buy every priced skin. Heroes added since Overwatch 2 launched get <b data-draw="ow2-paid" data-source="eras" data-field="avg_paid_per_year" data-where="era=Overwatch 2 era">—</b> new skins a year on average, compared with <b data-draw="launch-paid" data-source="eras" data-field="avg_paid_per_year" data-where="era=Launch roster">—</b> for the launch roster.</p>
+    <p class="ow-note">Skins and prices listed on the Overwatch Fandom wiki as of 13 Dec 2026. <a class="repo-link" href="https://github.com/sgtschnoodlejuice/overwatch-skin-census">How it was built</a></p>
+    <div class="ow-filters" id="filters">
+      <label class="ow-ctl" for="view-filter">Skins
+        <select class="dash-select" id="view-filter" aria-label="Which skins to show">
+          <option value="hero">Hero skins</option>
+          <option value="owl">Overwatch League token skins</option>
+        </select>
+      </label>
+      <label class="ow-ctl" for="role-filter">Role
+        <select class="dash-select" id="role-filter" aria-label="Filter by hero role">
+          <option value="">All roles</option>
+          <option value="Tank">Tank</option>
+          <option value="Damage">Damage</option>
+          <option value="Support">Support</option>
+        </select>
+      </label>
+      <label class="ow-ctl ow-view-hero" for="bp-price">Battle Pass
+        <select class="dash-select" id="bp-price" aria-label="How Battle Pass skins are priced">
+          <option value="premium">Premium pass · 1,000 coins</option>
+          <option value="ultimate">Ultimate bundle · $39.99 (assumed)</option>
+          <option value="none">Leave out</option>
+        </select>
+      </label>
+      <label class="ow-ctl ow-view-hero" for="coin-bundle">Coin bundle
+        <select class="dash-select" id="coin-bundle" aria-label="Coin bundle used to price skins">
+          <option value="500">500 coins · $4.99</option>
+          <option value="1000">1,000 coins · $9.99</option>
+          <option value="2200">2,200 coins · $19.99</option>
+          <option value="5700">5,700 coins · $49.99</option>
+          <option value="11600">11,600 coins · $99.99</option>
+        </select>
+      </label>
+      <label class="ow-ctl ow-view-hero" for="prism-bundle">Prism bundle
+        <select class="dash-select" id="prism-bundle" aria-label="Mythic Prism bundle used to price Mythic skins">
+          <option value="10">10 prisms · $9.99</option>
+          <option value="50">50 prisms · $39.99</option>
+          <option value="100">100 prisms · $74.99</option>
+        </select>
+      </label>
+      <label class="ow-ctl" for="token-bundle">League token bundle
+        <select class="dash-select" id="token-bundle" aria-label="League token bundle used to price token skins">
+          <option value="100">100 tokens · $5.99</option>
+          <option value="200">200 tokens · $11.99</option>
+          <option value="400">400 tokens · $23.99</option>
+          <option value="900">900 tokens · $47.99</option>
+          <option value="2600">2,600 tokens · $119.99</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <section class="ow-tiles" id="tiles">
+    <div class="ow-card ow-tile" id="tile-total" data-embeddable>
+      <span class="ow-label">Skins</span>
+      <span class="ow-num dash-skeleton" data-draw="t-skins" data-source="summary" data-field="skins" data-row="0">—</span>
+      <span class="ow-note ow-view-hero">from each hero's skin table</span>
+      <span class="ow-note ow-view-owl">team skins plus All-Star and other token skins</span>
+    </div>
+    <div class="ow-card ow-tile" id="tile-heroes">
+      <span class="ow-label">Heroes</span>
+      <span class="ow-num dash-skeleton" data-draw="t-heroes" data-source="summary" data-field="heroes" data-row="0">—</span>
+      <span class="ow-note">D.Mon and Doctrine have no skin list yet</span>
+    </div>
+    <div class="ow-card ow-tile" id="tile-avg">
+      <span class="ow-label">Average per hero</span>
+      <span class="ow-num dash-skeleton" data-draw="t-avg" data-source="summary" data-field="avg_per_hero" data-row="0">—</span>
+      <span class="ow-note">skins per hero shown</span>
+    </div>
+    <div class="ow-card ow-tile" id="tile-value" data-embeddable>
+      <span class="ow-label">Cost of every priced skin</span>
+      <span class="ow-num dash-skeleton" data-draw="t-usd" data-source="summary" data-field="usd_total" data-row="0">—</span>
+      <span class="ow-note">at the prices picked above</span>
+    </div>
+    <div class="ow-card ow-tile" id="tile-hours" data-embeddable>
+      <span class="ow-label">Hours of streams to earn the tokens</span>
+      <span class="ow-num dash-skeleton" data-draw="t-hours" data-source="summary" data-field="token_hours" data-row="0">—</span>
+      <span class="ow-note">at 3 League tokens per hour watched</span>
+    </div>
+  </section>
+
+  <section class="ow-card" id="money-card" data-embeddable>
+    <div class="ow-section-title">
+      <h2>What it costs to buy each hero's priced skins</h2>
+      <p class="ow-note ow-view-hero">Coin skins, Mythic skins and Battle Pass skins, converted to US dollars. A Battle Pass skin's price is the pass price split across the skins on that season's premium track. Free-track skins cost nothing.</p>
+      <p class="ow-note ow-view-owl">Every League token skin, converted to US dollars at the token bundle picked above.</p>
+    </div>
+    <p class="ow-callout">Blizzard doesn't publish skin sales, so nobody outside the company knows which hero has actually earned the most. This ranks the price tag of each hero's skins, which is the closest figure the wiki supports. The Ultimate Battle Pass price of $39.99 is an assumption, not a wiki figure.</p>
+    <div class="ow-legend" aria-hidden="true">
+      <span class="ow-view-hero"><i style="background:var(--r-legendary)"></i>Coin skins</span>
+      <span class="ow-view-hero"><i style="background:var(--r-mythic)"></i>Mythic skins</span>
+      <span class="ow-view-hero"><i style="background:var(--r-pass)"></i>Battle Pass skins</span>
+      <span><i style="background:var(--r-token)"></i>League token skins</span>
+    </div>
+    <div class="ow-chart" style="min-height:600px" data-draw="money-chart" data-source="heroes"></div>
+  </section>
+
+  <section class="ow-grid2">
+    <div class="ow-card" id="bundle-card" data-embeddable>
+      <h2>Price at each bundle size</h2>
+      <p class="ow-note ow-view-hero">Cost of every coin skin for the heroes shown, at each coin bundle's price per coin. Smaller bundles cost more per coin.</p>
+      <p class="ow-note ow-view-owl">Cost of every League token skin for the heroes shown, at each token bundle's price per token.</p>
+      <div class="ow-chart" data-draw="bundle-chart" data-source="bundle_compare"></div>
+    </div>
+    <div class="ow-card ow-view-hero" id="pass-card" data-embeddable>
+      <h2>Battle Pass skins: Premium vs Ultimate</h2>
+      <p class="ow-note">Cost of every premium-track Battle Pass skin for the heroes shown, under each pass price. Free-track skins are counted at $0.</p>
+      <div class="ow-chart" data-draw="pass-chart" data-source="pass_compare"></div>
+    </div>
+    <div class="ow-card ow-view-owl" id="obtain-card-owl" data-embeddable>
+      <h2>How skins are unlocked</h2>
+      <p class="ow-note">Every skin here costs League tokens, which were sold for money or earned by watching streams until December 2024.</p>
+      <div class="ow-chart" data-draw="obtain-chart-owl" data-source="obtain"></div>
+    </div>
+  </section>
+
+  <section class="ow-card ow-view-hero" id="obtain-card" data-embeddable>
+    <h2>How skins are unlocked</h2>
+    <p class="ow-note">Skins grouped by the price in their wiki table heading. Credits are earned free in-game, so they don't count toward cost.</p>
+    <div class="ow-chart" data-draw="obtain-chart" data-source="obtain"></div>
+  </section>
+
+  <section class="ow-card" id="twitch-card" data-embeddable>
+    <div class="ow-section-title">
+      <h2>Watch time for Twitch Drop skins</h2>
+      <p class="ow-note">Skins earned by watching Overwatch esports streams: Overwatch Champions Series team skins and other Twitch Drops. The wiki says each drop usually takes 1 to 3 hours, so each hero shows a low, typical and high estimate. Follows the role filter only.</p>
+    </div>
+    <div class="ow-tiles">
+      <div class="ow-tile">
+        <span class="ow-label">Twitch Drop skins</span>
+        <span class="ow-num dash-skeleton" data-draw="tw-skins" data-source="twitch_summary" data-field="skins" data-row="0">—</span>
+      </div>
+      <div class="ow-tile">
+        <span class="ow-label">Hours to earn all (typical)</span>
+        <span class="ow-num dash-skeleton" data-draw="tw-typ" data-source="twitch_summary" data-field="hours_typical" data-row="0">—</span>
+      </div>
+      <div class="ow-tile">
+        <span class="ow-label">Range</span>
+        <span class="ow-num dash-skeleton"><span data-draw="tw-low" data-source="twitch_summary" data-field="hours_low" data-row="0">—</span>–<span data-draw="tw-high" data-source="twitch_summary" data-field="hours_high" data-row="0">—</span> h</span>
+      </div>
+    </div>
+    <div class="ow-chart" style="min-height:400px" data-draw="twitch-chart" data-source="twitch"></div>
+  </section>
+
+  <section class="ow-grid2">
+    <div class="ow-card" id="rarity-card" data-embeddable>
+      <h2>Skins by rarity</h2>
+      <p class="ow-note">Skins of each rarity for the heroes shown.</p>
+      <div class="ow-chart" data-draw="rarity-chart" data-source="rarity_totals"></div>
+    </div>
+    <div class="ow-card" id="era-card" data-embeddable>
+      <h2>Skins per year, by hero era</h2>
+      <p class="ow-note">Average skins per year for each hero, by when the hero came out. In the hero view this leaves out the free Common and Rare skins.</p>
+      <div class="ow-chart" data-draw="era-chart" data-source="eras"></div>
+    </div>
+  </section>
+
+  <section class="ow-card" id="rate-card" data-embeddable>
+    <div class="ow-row">
+      <h2>Skins per year, by hero release date</h2>
+      <label class="ow-ctl" for="rate-metric">Count
+        <select class="dash-select" id="rate-metric" aria-label="Which skins to count">
+          <option value="paid_per_year">Without free skins</option>
+          <option value="per_year">All skins</option>
+        </select>
+      </label>
+    </div>
+    <p class="ow-note">Each dot is a hero. Heroes out for under a year swing a lot, since a few skins in a few months scale up to a large yearly rate.</p>
+    <div class="ow-chart" style="min-height:320px" data-draw="rate-chart" data-source="heroes"></div>
+  </section>
+
+  <section class="ow-card" id="hero-card" data-embeddable>
+    <div class="ow-row">
+      <h2>Skins per hero, by rarity</h2>
+      <label class="ow-ctl" for="sort-select">Sort by
+        <select class="dash-select" id="sort-select" aria-label="Sort heroes by">
+          <option value="total">Total skins</option>
+          <option value="usd_total">Cost</option>
+          <option value="paid_per_year">Skins per year without free skins</option>
+          <option value="per_year">All skins per year</option>
+          <option value="released">Release date</option>
+          <option value="legendary">Legendary</option>
+          <option value="epic">Epic</option>
+          <option value="mythic">Mythic</option>
+          <option value="hero">Name</option>
+        </select>
+      </label>
+    </div>
+    <div class="ow-legend" aria-hidden="true">
+      <span><i style="background:var(--r-common)"></i>Common</span>
+      <span><i style="background:var(--r-rare)"></i>Rare</span>
+      <span><i style="background:var(--r-epic)"></i>Epic</span>
+      <span><i style="background:var(--r-legendary)"></i>Legendary</span>
+      <span><i style="background:var(--r-ultra)"></i>Ultra</span>
+      <span><i style="background:var(--r-mythic)"></i>Mythic</span>
+    </div>
+    <div class="ow-chart" style="min-height:600px" data-draw="hero-bars" data-source="heroes"></div>
+  </section>
+
+  <section class="ow-card" id="table-card">
+    <h2>Every hero</h2>
+    <p class="ow-note">Select a column heading to sort. Per-year rates divide by the years since that hero came out. Costs use the prices picked at the top.</p>
+    <div class="ow-tablewrap">
+      <table data-source="heroes" data-row-key="hero" id="hero-table">
+        <thead>
+          <tr>
+            <th data-field="hero" data-sort="hero"><button type="button">Hero</button></th>
+            <th class="ow-l" data-field="role" data-sort="role"><button type="button">Role</button></th>
+            <th data-field="released" data-sort="released"><button type="button">Released</button></th>
+            <th data-field="total" data-sort="total" aria-sort="descending"><button type="button">Total</button></th>
+            <th data-field="common" data-sort="common"><button type="button">Common</button></th>
+            <th data-field="rare" data-sort="rare"><button type="button">Rare</button></th>
+            <th data-field="epic" data-sort="epic"><button type="button">Epic</button></th>
+            <th data-field="legendary" data-sort="legendary"><button type="button">Legendary</button></th>
+            <th data-field="ultra" data-sort="ultra"><button type="button">Ultra</button></th>
+            <th data-field="mythic" data-sort="mythic"><button type="button">Mythic</button></th>
+            <th data-field="per_year" data-sort="per_year"><button type="button">Skins/yr</button></th>
+            <th data-field="paid_per_year" data-sort="paid_per_year"><button type="button">Paid/yr</button></th>
+            <th data-field="usd_coins" data-sort="usd_coins"><button type="button">Coin skins $</button></th>
+            <th data-field="usd_prisms" data-sort="usd_prisms"><button type="button">Mythic $</button></th>
+            <th data-field="usd_bp" data-sort="usd_bp"><button type="button">Battle Pass $</button></th>
+            <th data-field="usd_tokens" data-sort="usd_tokens"><button type="button">Token $</button></th>
+            <th data-field="usd_total" data-sort="usd_total"><button type="button">Total $</button></th>
+            <th data-field="token_hours" data-sort="token_hours"><button type="button">Token watch hrs</button></th>
+          </tr>
+        </thead>
+        <tbody data-draw="table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details id="notes">
+    <summary>How these numbers were counted</summary>
+    <ul>
+      <li>Hero skins: each hero's skin table on the Overwatch Fandom wiki (Heroes skins page), read 13 Dec 2026. A skin's rarity and price come from the table heading it sits under.</li>
+      <li>Overwatch League token skins: the wiki's OWL Skins (Overwatch 1) and (Overwatch 2) pages, which give every hero a home and away skin for each team (100 tokens each in Overwatch 1, 150 in Overwatch 2), plus the All-Star and other token skins in the hero tables. Tokens were retired on 9 Dec 2024.</li>
+      <li>Token watch hours use the wiki's rate of 3 League tokens per hour watched on the official Twitch channel.</li>
+      <li>Battle Pass skins are matched to their season and track using the wiki's Battle Pass tier lists. A premium-track skin costs the pass price divided by the premium-track skins that season. 15 skins the tier lists don't name are assumed to be premium skins in a pass with the average of 6 premium skins. The Premium pass is 1,000 coins (wiki). The Ultimate bundle's $39.99 is an assumed price.</li>
+      <li>Twitch Drop skins: Overwatch Champions Series home and away team skins plus skins listed under Twitch Drops in the hero tables. The wiki gives 1 to 3 hours per drop, not exact figures per skin. Skins sold for Twitch Bits are not counted as watch-time skins.</li>
+      <li>Coin cost converts at the chosen bundle's rate per coin, ignoring leftover coins. Mythic skins are priced at their 50-prism base level. Coin, prism and token bundle prices are US prices from the wiki.</li>
+      <li>Left out of cost: Credit skins (earned free in-game), event and collaboration rewards with no listed price, and skins marked unavailable. D.Mon and Doctrine have no skin lists on the wiki yet. Roles and release dates come from the wiki's Heroes page.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(function () {
+  window.owRarities = [
+    {key:'common', label:'Common', color:'var(--r-common)'},
+    {key:'rare', label:'Rare', color:'var(--r-rare)'},
+    {key:'epic', label:'Epic', color:'var(--r-epic)'},
+    {key:'legendary', label:'Legendary', color:'var(--r-legendary)'},
+    {key:'ultra', label:'Ultra', color:'var(--r-ultra)'},
+    {key:'mythic', label:'Mythic', color:'var(--r-mythic)'}
+  ];
+  window.owSort = {key:'total', dir:'desc'};
+  window.owRows = function () { const d = dash.data('heroes'); return d.status === 'ok' ? d.data : null; };
+  window.owSorted = function (rows) {
+    const {key, dir} = window.owSort;
+    const s = rows.slice().sort((a, b) => {
+      const x = a[key], y = b[key];
+      const c = typeof x === 'string' ? x.localeCompare(y) : x - y;
+      return c !== 0 ? c : (dir === 'desc' ? a.total - b.total : b.total - a.total);
+    });
+    return dir === 'desc' ? s.reverse() : s;
+  };
+  window.owTip = function (box) {
+    const t = document.createElement('div'); t.className = 'ow-tip'; t.hidden = true; box.appendChild(t);
+    return {
+      show(ev, lines) {
+        t.replaceChildren(...lines.map((l, i) => { const e = document.createElement(i ? 'div' : 'b'); e.textContent = l; return e; }));
+        t.hidden = false;
+        const r = box.getBoundingClientRect();
+        let x = ev.clientX - r.left + 12; const y = ev.clientY - r.top + 12;
+        if (x + t.offsetWidth > r.width) x = ev.clientX - r.left - t.offsetWidth - 12;
+        if (x < 0) x = 0;
+        t.style.left = x + 'px'; t.style.top = y + 'px';
+      },
+      hide() { t.hidden = true; }
+    };
+  };
+  window.owDate = d3.utcFormat('%b %Y');
+  window.owParse = d3.utcParse('%Y-%m-%d');
+  window.owUsd = d3.format('$,.0f');
+  window.owStatus = function (el, src) {
+    const d = dash.data(src);
+    if (d.status === 'ok') return true;
+    const p = document.createElement('p'); p.className = 'ow-note';
+    p.textContent = d.status === 'error' ? 'This chart could not load its data.' : d.status === 'loading' ? 'Loading…' : '—';
+    el.replaceChildren(p);
+    return false;
+  };
+})();
+
+dash.calc('heroes', {
+  title: 'Skins and cost per hero',
+  description: 'Each hero\'s skin counts by rarity, skins per year since release, and the cost of their priced skins at the chosen bundles and Battle Pass price. Follows the skin set and role filters.',
+  inputs: ['skins', 'bundles'],
+  fn: (skins, prices) => {
+    const p = dash.params();
+    const view = p.view || 'hero', role = p.role || '', bpMode = p.bp_price || 'premium';
+    const rate = (kind, amount) => { const b = prices.find((r) => r.kind === kind && Number(r.amount) === Number(amount)); return b ? Number(b.usd) / Number(b.amount) : 0; };
+    const perCoin = rate('coins', p.coin_bundle || 11600), perPrism = rate('prisms', p.prism_bundle || 100), perToken = rate('tokens', p.token_bundle || 2600);
+    const premium = prices.find((r) => r.kind === 'pass' && /Premium/.test(r.label));
+    const ultimate = prices.find((r) => r.kind === 'pass' && /Ultimate/.test(r.label));
+    const passUsd = bpMode === 'premium' ? Number(premium.amount) * perCoin : bpMode === 'ultimate' ? Number(ultimate.usd) : 0;
+    const tokensPerHour = Number((prices.find((r) => r.kind === 'watch_tokens') || {amount: 3}).amount);
+    const by = new Map();
+    for (const s of skins) {
+      if (view === 'owl' ? s.currency !== 'league_tokens' : s.collection !== 'hero') continue;
+      if (role && s.role !== role) continue;
+      let h = by.get(s.hero);
+      if (!h) {
+        h = {hero: s.hero, role: s.role, released: s.released, years: Number(s.years), total: 0,
+             common: 0, rare: 0, epic: 0, legendary: 0, ultra: 0, mythic: 0, coins: 0, prisms: 0, tokens: 0, bp_premium: 0, bp_free: 0, usd_bp_raw: 0};
+        by.set(s.hero, h);
+      }
+      h.total += 1;
+      const rk = String(s.rarity).toLowerCase();
+      if (rk in h) h[rk] += 1;
+      const price = Number(s.price) || 0;
+      if (s.currency === 'coins') h.coins += price;
+      if (s.currency === 'prisms') h.prisms += price;
+      if (s.currency === 'league_tokens') h.tokens += price;
+      if (s.currency === 'battle_pass') {
+        if (s.track === 'premium') { h.bp_premium += 1; h.usd_bp_raw += passUsd / Number(s.season_premium_skins || 6); }
+        else h.bp_free += 1;
+      }
+    }
+    return [...by.values()].map((h) => {
+      const usdC = h.coins * perCoin, usdP = h.prisms * perPrism, usdT = h.tokens * perToken, usdB = h.usd_bp_raw;
+      const paid = view === 'owl' ? h.total : h.total - h.common - h.rare;
+      return {hero: h.hero, role: h.role, released: h.released, years: h.years, total: h.total,
+        common: h.common, rare: h.rare, epic: h.epic, legendary: h.legendary, ultra: h.ultra, mythic: h.mythic,
+        per_year: Math.round(h.total / h.years * 10) / 10, paid_per_year: Math.round(paid / h.years * 10) / 10,
+        coins: h.coins, prisms: h.prisms, tokens: h.tokens, bp_premium: h.bp_premium, bp_free: h.bp_free,
+        usd_coins: Math.round(usdC), usd_prisms: Math.round(usdP), usd_bp: Math.round(usdB), usd_tokens: Math.round(usdT),
+        usd_total: Math.round(usdC + usdP + usdB + usdT), token_hours: Math.round(h.tokens / tokensPerHour)};
+    });
+  }
+});
+
+dash.calc('summary', {
+  title: 'Totals for the heroes shown',
+  description: 'Total skins, heroes, average per hero, the cost of every priced skin, and the stream hours needed to earn their League tokens.',
+  inputs: ['heroes'],
+  fn: (heroes) => {
+    const total = heroes.reduce((s, r) => s + r.total, 0);
+    return [{skins: total, heroes: heroes.length,
+      avg_per_hero: heroes.length ? Math.round(total / heroes.length * 10) / 10 : 0,
+      usd_total: heroes.reduce((s, r) => s + r.usd_total, 0),
+      token_hours: heroes.reduce((s, r) => s + r.token_hours, 0)}];
+  }
+});
+
+dash.calc('rarity_totals', {
+  title: 'Skins by rarity',
+  description: 'Skins of each rarity, summed over the heroes shown.',
+  inputs: ['heroes'],
+  fn: (heroes) => {
+    const keys = [['common','Common'],['rare','Rare'],['epic','Epic'],['legendary','Legendary'],['ultra','Ultra'],['mythic','Mythic']];
+    const all = heroes.reduce((s, r) => s + r.total, 0) || 1;
+    return keys.map(([k, label]) => {
+      const n = heroes.reduce((s, r) => s + r[k], 0);
+      return {rarity: label, skins: n, share: Math.round(n / all * 1000) / 10};
+    }).filter((r) => r.skins > 0);
+  }
+});
+
+dash.calc('eras', {
+  title: 'Skin rate by hero era',
+  description: 'Average skins per hero, and per year, for the launch roster, heroes added during Overwatch 1, and heroes added since Overwatch 2 launched.',
+  inputs: ['heroes'],
+  fn: (heroes) => {
+    const era = (d) => d === '2016-05-24' ? 'Launch roster' : d < '2022-10-01' ? 'Overwatch 1 additions' : 'Overwatch 2 era';
+    return ['Launch roster', 'Overwatch 1 additions', 'Overwatch 2 era'].map((name) => {
+      const g = heroes.filter((r) => era(r.released) === name);
+      const avg = (k) => g.length ? Math.round(g.reduce((s, r) => s + r[k], 0) / g.length * 10) / 10 : 0;
+      return {era: name, heroes: g.length, avg_total: avg('total'), avg_per_year: avg('per_year'), avg_paid_per_year: avg('paid_per_year')};
+    });
+  }
+});
+
+dash.calc('leader', {
+  title: 'Hero with the most skins',
+  description: 'The hero with the highest skin count among those shown.',
+  inputs: ['heroes'],
+  fn: (heroes) => {
+    const top = heroes.slice().sort((a, b) => b.total - a.total)[0];
+    return top ? [{hero: top.hero, total: top.total}] : [];
+  }
+});
+
+dash.calc('money_leader', {
+  title: 'Hero with the most expensive skins',
+  description: 'The hero whose priced skins cost the most in total, at the chosen prices.',
+  inputs: ['heroes'],
+  fn: (heroes) => {
+    const top = heroes.slice().sort((a, b) => b.usd_total - a.usd_total)[0];
+    return top ? [{hero: top.hero, usd_total: top.usd_total}] : [];
+  }
+});
+
+dash.calc('bundle_compare', {
+  title: 'Cost at each bundle size',
+  description: 'Hero view: cost of every coin skin at each coin bundle. League view: cost of every token skin at each token bundle.',
+  inputs: ['heroes', 'bundles'],
+  fn: (heroes, prices) => {
+    const view = dash.params().view || 'hero';
+    const kind = view === 'owl' ? 'tokens' : 'coins';
+    const units = heroes.reduce((s, r) => s + (view === 'owl' ? r.tokens : r.coins), 0);
+    return prices.filter((b) => b.kind === kind).map((b) => ({
+      bundle: `${b.label} · $${b.usd}`, amount: Number(b.amount),
+      usd: Math.round(units * Number(b.usd) / Number(b.amount))
+    }));
+  }
+});
+
+dash.calc('pass_compare', {
+  title: 'Battle Pass skin cost under each pass price',
+  description: 'Cost of every premium-track Battle Pass skin for the heroes shown: the pass price divided by that season\'s premium-track skins, summed. Premium uses 1,000 coins at the chosen coin bundle; Ultimate uses an assumed $39.99.',
+  inputs: ['skins', 'bundles'],
+  fn: (skins, prices) => {
+    const p = dash.params(); const role = p.role || '';
+    const cb = prices.find((r) => r.kind === 'coins' && Number(r.amount) === Number(p.coin_bundle || 11600));
+    const perCoin = cb ? Number(cb.usd) / Number(cb.amount) : 0;
+    const premium = prices.find((r) => r.kind === 'pass' && /Premium/.test(r.label));
+    const ultimate = prices.find((r) => r.kind === 'pass' && /Ultimate/.test(r.label));
+    const bp = skins.filter((s) => s.collection === 'hero' && s.currency === 'battle_pass' && (!role || s.role === role));
+    const prem = bp.filter((s) => s.track === 'premium');
+    const sum = (usd) => Math.round(prem.reduce((t, s) => t + usd / Number(s.season_premium_skins || 6), 0));
+    return [
+      {pass: 'Free track', skins: bp.length - prem.length, usd: 0},
+      {pass: 'Premium pass', skins: prem.length, usd: sum(Number(premium.amount) * perCoin)},
+      {pass: 'Ultimate bundle (assumed)', skins: prem.length, usd: sum(Number(ultimate.usd))}
+    ];
+  }
+});
+
+dash.calc('obtain', {
+  title: 'Skins by how they are unlocked',
+  description: 'Skins grouped by the price in their wiki table heading. Follows the skin set and role filters.',
+  inputs: ['skins'],
+  fn: (skins) => {
+    const p = dash.params(); const role = p.role || '', view = p.view || 'hero';
+    const names = {credits: 'Credits', coins: 'Coins', battle_pass: 'Battle Pass', other: 'Rewards with no listed price', free: 'Free (default)', unavailable: 'Unavailable', league_tokens: 'League tokens', prisms: 'Mythic Prisms', twitch_drop: 'Twitch Drops', twitch: 'Twitch Bits'};
+    const priced = {coins: 1, prisms: 1, battle_pass: 1, league_tokens: 1};
+    const c = {};
+    for (const s of skins) {
+      if (view === 'owl' ? s.currency !== 'league_tokens' : s.collection !== 'hero') continue;
+      if (role && s.role !== role) continue;
+      c[s.currency] = (c[s.currency] || 0) + 1;
+    }
+    return Object.keys(names).filter((k) => c[k]).map((k) => ({method: names[k], skins: c[k], priced: !!priced[k]})).sort((a, b) => b.skins - a.skins);
+  }
+});
+
+dash.calc('twitch', {
+  title: 'Twitch Drop skins and watch hours per hero',
+  description: 'Skins earned by watching streams (Overwatch Champions Series team skins and Twitch Drops in the hero tables), with watch hours at the wiki\'s 1, 2 and 3 hours per drop. Follows the role filter.',
+  inputs: ['skins', 'bundles'],
+  fn: (skins, prices) => {
+    const role = dash.params().role || '';
+    const hrs = (word) => Number((prices.find((r) => r.kind === 'watch' && r.label.includes(word)) || {amount: 0}).amount);
+    const lo = hrs('(low)'), typ = hrs('(typical)'), hi = hrs('(high)');
+    const by = new Map();
+    for (const s of skins) {
+      if (s.currency !== 'twitch_drop' || (role && s.role !== role)) continue;
+      by.set(s.hero, (by.get(s.hero) || 0) + 1);
+    }
+    return [...by.entries()].map(([hero, n]) => ({hero, skins: n, hours_low: n * lo, hours_typical: n * typ, hours_high: n * hi}))
+      .sort((a, b) => b.skins - a.skins || a.hero.localeCompare(b.hero));
+  }
+});
+
+dash.calc('twitch_summary', {
+  title: 'Twitch Drop watch time, all heroes shown',
+  description: 'Total Twitch Drop skins and the hours of watching needed to earn them all.',
+  inputs: ['twitch'],
+  fn: (rows) => [{skins: rows.reduce((s, r) => s + r.skins, 0), hours_low: rows.reduce((s, r) => s + r.hours_low, 0),
+    hours_typical: rows.reduce((s, r) => s + r.hours_typical, 0), hours_high: rows.reduce((s, r) => s + r.hours_high, 0)}]
+});
+
+/* controls */
+(function () {
+  const p = dash.params();
+  const bind = (id, key, def, num) => document.querySelectorAll('#' + id).forEach((s) => {
+    s.value = String(p[key] != null && p[key] !== '' ? p[key] : def);
+    s.addEventListener('change', () => dash.setParams({[key]: num ? Number(s.value) : s.value}));
+  });
+  bind('view-filter', 'view', 'hero');
+  bind('role-filter', 'role', '');
+  bind('bp-price', 'bp_price', 'premium');
+  bind('coin-bundle', 'coin_bundle', 11600, true);
+  bind('prism-bundle', 'prism_bundle', 100, true);
+  bind('token-bundle', 'token_bundle', 2600, true);
+  dash.onData(() => {
+    const v = dash.params().view || 'hero';
+    document.querySelectorAll('#ow-root').forEach((r) => r.classList.toggle('is-owl', v === 'owl'));
+  });
+})();
+
+/* text figures */
+(function () {
+  const fmt = d3.format(',');
+  const one = (src, field, f) => (el) => {
+    const d = dash.data(src);
+    if (d.status !== 'ok' || !d.data || !d.data.length) { el.textContent = '—'; return; }
+    el.textContent = f ? f(d.data[0][field]) : d.data[0][field];
+  };
+  const era = (name) => (el) => {
+    const d = dash.data('eras');
+    const r = d.status === 'ok' ? d.data.find((x) => x.era === name) : null;
+    el.textContent = r && r.heroes ? d3.format('.1f')(r.avg_paid_per_year) : '—';
+  };
+  dash.draw('leader-name', one('leader', 'hero'));
+  dash.draw('leader-total', one('leader', 'total', fmt));
+  dash.draw('money-name', one('money_leader', 'hero'));
+  dash.draw('money-usd', one('money_leader', 'usd_total', owUsd));
+  dash.draw('ow2-paid', era('Overwatch 2 era'));
+  dash.draw('launch-paid', era('Launch roster'));
+  dash.draw('t-skins', one('summary', 'skins', fmt));
+  dash.draw('t-heroes', one('summary', 'heroes'));
+  dash.draw('t-avg', one('summary', 'avg_per_hero', d3.format('.1f')));
+  dash.draw('t-usd', one('summary', 'usd_total', owUsd));
+  dash.draw('t-hours', one('summary', 'token_hours', fmt));
+  dash.draw('tw-skins', one('twitch_summary', 'skins', fmt));
+  dash.draw('tw-typ', one('twitch_summary', 'hours_typical', fmt));
+  dash.draw('tw-low', one('twitch_summary', 'hours_low', fmt));
+  dash.draw('tw-high', one('twitch_summary', 'hours_high', fmt));
+  dash.onData(() => {
+    const done = (src) => dash.data(src).status !== 'loading';
+    if (done('summary') && done('twitch_summary')) document.querySelectorAll('.ow-tile .dash-skeleton').forEach((e) => e.classList.remove('dash-skeleton'));
+  });
+})();
+
+/* horizontal bar helper */
+window.owHBars = function (el, rows, opt) {
+  const W = el.clientWidth || 320, rowH = opt.rowH || 28, left = opt.left || 90, right = opt.right || 90, H = rows.length * rowH + 4;
+  const max = d3.max(rows, opt.value) || 1;
+  const x = d3.scaleLinear().domain([0, max]).range([0, Math.max(40, W - left - right)]);
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', opt.aria);
+  const g = svg.selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${i * rowH})`);
+  g.append('text').attr('x', left - 10).attr('y', rowH / 2).attr('dy', '0.35em').attr('text-anchor', 'end').attr('class', 'ow-strong').text(opt.label);
+  g.append('rect').attr('x', left).attr('y', 5).attr('height', rowH - 10).attr('rx', 3)
+    .attr('width', (d) => Math.max(2, x(opt.value(d)))).style('fill', opt.color);
+  g.append('text').attr('x', (d) => left + Math.max(2, x(opt.value(d))) + 8).attr('y', rowH / 2).attr('dy', '0.35em').text(opt.text);
+  el.replaceChildren(svg.node());
+};
+
+dash.draw('rarity-chart', (el) => {
+  if (!owStatus(el, 'rarity_totals')) return;
+  const rows = dash.data('rarity_totals').data;
+  const color = Object.fromEntries(owRarities.map((r) => [r.label, r.color]));
+  owHBars(el, rows, {left: 78, right: 100, value: (d) => d.skins, label: (d) => d.rarity, color: (d) => color[d.rarity],
+    text: (d) => `${d3.format(',')(d.skins)}  (${d.share}%)`,
+    aria: 'Bar chart of skins by rarity: ' + rows.map((r) => `${r.rarity} ${r.skins}`).join(', ')});
+});
+
+const owObtain = (el) => {
+  if (!owStatus(el, 'obtain')) return;
+  const rows = dash.data('obtain').data;
+  owHBars(el, rows, {left: Math.min(190, (el.clientWidth || 320) * 0.45), right: 52, rowH: 26, value: (d) => d.skins, label: (d) => d.method,
+    color: (d) => d.priced ? 'var(--r-legendary)' : 'var(--cds-chart-muted)',
+    text: (d) => d3.format(',')(d.skins),
+    aria: 'Bar chart of skins by how they are unlocked: ' + rows.map((r) => `${r.method} ${r.skins}`).join(', ')});
+};
+dash.draw('obtain-chart', owObtain);
+dash.draw('obtain-chart-owl', owObtain);
+
+dash.draw('bundle-chart', (el) => {
+  if (!owStatus(el, 'bundle_compare')) return;
+  const rows = dash.data('bundle_compare').data;
+  const p = dash.params();
+  const chosen = Number((p.view || 'hero') === 'owl' ? (p.token_bundle || 2600) : (p.coin_bundle || 11600));
+  owHBars(el, rows, {left: Math.min(170, (el.clientWidth || 320) * 0.45), right: 70, rowH: 30, value: (d) => d.usd, label: (d) => d.bundle,
+    color: (d) => d.amount === chosen ? 'var(--r-legendary)' : 'var(--cds-chart-muted)',
+    text: (d) => owUsd(d.usd),
+    aria: 'Bar chart of cost at each bundle size: ' + rows.map((r) => `${r.bundle} ${owUsd(r.usd)}`).join(', ')});
+});
+
+dash.draw('pass-chart', (el) => {
+  if (!owStatus(el, 'pass_compare')) return;
+  const rows = dash.data('pass_compare').data;
+  owHBars(el, rows, {left: Math.min(170, (el.clientWidth || 320) * 0.45), right: 120, rowH: 34, value: (d) => d.usd, label: (d) => d.pass,
+    color: () => 'var(--r-pass)',
+    text: (d) => `${owUsd(d.usd)} · ${d.skins} skins`,
+    aria: 'Bar chart of Battle Pass skin cost by pass price: ' + rows.map((r) => `${r.pass} ${owUsd(r.usd)}`).join(', ')});
+});
+
+dash.draw('era-chart', (el) => {
+  if (!owStatus(el, 'eras')) return;
+  const rows = dash.data('eras').data.filter((r) => r.heroes);
+  const W = el.clientWidth || 320, rowH = 54, right = 48, H = rows.length * rowH;
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.avg_paid_per_year) || 1]).range([0, Math.max(40, W - right)]);
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'Average skins per year by hero era: ' + rows.map((r) => `${r.era} ${r.avg_paid_per_year}`).join(', '));
+  const g = svg.selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${i * rowH})`);
+  g.append('text').attr('x', 0).attr('y', 14).attr('class', 'ow-strong').text((d) => d.era);
+  g.append('text').attr('x', W).attr('y', 14).attr('text-anchor', 'end').text((d) => `${d.heroes} heroes · ${d.avg_total} skins each`);
+  g.append('rect').attr('x', 0).attr('y', 22).attr('height', 18).attr('rx', 3)
+    .attr('width', (d) => Math.max(2, x(d.avg_paid_per_year))).style('fill', dash.colors[0]);
+  g.append('text').attr('x', (d) => Math.max(2, x(d.avg_paid_per_year)) + 8).attr('y', 31).attr('dy', '0.35em').attr('class', 'ow-strong')
+    .text((d) => d3.format('.1f')(d.avg_paid_per_year) + '/yr');
+  el.replaceChildren(svg.node());
+});
+
+/* cost per hero */
+dash.draw('money-chart', (el) => {
+  if (!owStatus(el, 'heroes')) return;
+  const rows = owRows().slice().sort((a, b) => b.usd_total - a.usd_total);
+  const parts = [['usd_coins', 'var(--r-legendary)', 'Coin skins'], ['usd_prisms', 'var(--r-mythic)', 'Mythic skins'], ['usd_bp', 'var(--r-pass)', 'Battle Pass skins'], ['usd_tokens', 'var(--r-token)', 'League token skins']];
+  const W = el.clientWidth || 600, rowH = 17, left = 98, right = 56, H = rows.length * rowH + 2;
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.usd_total) || 1]).range([0, Math.max(60, W - left - right)]);
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'Bar chart of the cost of each hero\'s priced skins. Top: ' + rows.slice(0, 5).map((r) => `${r.hero} ${owUsd(r.usd_total)}`).join(', '));
+  let tip = null;
+  const g = svg.selectAll('g').data(rows).join('g').attr('transform', (d, i) => `translate(0,${1 + i * rowH})`);
+  g.append('text').attr('x', left - 8).attr('y', rowH / 2).attr('dy', '0.35em').attr('text-anchor', 'end').attr('class', 'ow-strong').text((d) => d.hero);
+  g.each(function (d) {
+    let acc = 0; const gg = d3.select(this);
+    parts.forEach(([k, color]) => {
+      if (!d[k]) return;
+      gg.append('rect').attr('x', left + x(acc)).attr('y', 2).attr('height', rowH - 4).attr('width', Math.max(0.5, x(d[k]))).style('fill', color);
+      acc += d[k];
+    });
+    gg.append('text').attr('x', left + x(acc) + 6).attr('y', rowH / 2).attr('dy', '0.35em').text(owUsd(d.usd_total));
+    gg.append('rect').attr('x', 0).attr('y', 0).attr('width', W).attr('height', rowH).style('fill', 'transparent')
+      .on('pointerenter pointermove', (ev) => tip && tip.show(ev, [`${d.hero} · ${owUsd(d.usd_total)}`,
+        ...parts.filter(([k]) => d[k]).map(([k, , label]) => `${label}: ${owUsd(d[k])}`),
+        ...(d.tokens ? [`${d3.format(',')(d.tokens)} tokens · ${d3.format(',')(d.token_hours)} watch hours`] : [])]))
+      .on('pointerleave', () => tip && tip.hide());
+  });
+  el.replaceChildren(svg.node());
+  tip = owTip(el);
+});
+
+/* twitch watch hours */
+dash.draw('twitch-chart', (el) => {
+  if (!owStatus(el, 'twitch')) return;
+  const rows = dash.data('twitch').data;
+  if (!rows.length) { const p = document.createElement('p'); p.className = 'ow-note'; p.textContent = 'No Twitch Drop skins for this role.'; el.replaceChildren(p); return; }
+  const W = el.clientWidth || 600, rowH = 17, left = 98, right = 70, H = rows.length * rowH + 22;
+  const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.hours_high) || 1]).range([0, Math.max(60, W - left - right)]);
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'Watch hours to earn each hero\'s Twitch Drop skins, typical estimate with low to high range. Top: ' + rows.slice(0, 5).map((r) => `${r.hero} ${r.hours_typical} hours`).join(', '));
+  svg.append('g').attr('transform', `translate(${left},${H - 20})`).call(d3.axisBottom(x).ticks(W < 500 ? 4 : 6).tickFormat((v) => v + ' h').tickSizeOuter(0));
+  let tip = null;
+  const g = svg.selectAll('g.tw').data(rows).join('g').attr('class', 'tw').attr('transform', (d, i) => `translate(0,${i * rowH})`);
+  g.append('text').attr('x', left - 8).attr('y', rowH / 2).attr('dy', '0.35em').attr('text-anchor', 'end').attr('class', 'ow-strong').text((d) => d.hero);
+  g.append('rect').attr('x', left).attr('y', 3).attr('height', rowH - 6).attr('width', (d) => Math.max(1, x(d.hours_typical))).style('fill', dash.colors[0]);
+  g.append('line').attr('x1', (d) => left + x(d.hours_low)).attr('x2', (d) => left + x(d.hours_high)).attr('y1', rowH / 2).attr('y2', rowH / 2)
+    .style('stroke', 'var(--color-fg-muted)').style('stroke-width', 1.5);
+  g.append('text').attr('x', (d) => left + x(d.hours_high) + 6).attr('y', rowH / 2).attr('dy', '0.35em').text((d) => `${d.hours_typical} h · ${d.skins}`);
+  g.append('rect').attr('x', 0).attr('y', 0).attr('width', W).attr('height', rowH).style('fill', 'transparent')
+    .on('pointerenter pointermove', (ev, d) => tip && tip.show(ev, [d.hero, `${d.skins} Twitch Drop skins`, `${d.hours_low}–${d.hours_high} hours (typical ${d.hours_typical})`]))
+    .on('pointerleave', () => tip && tip.hide());
+  el.replaceChildren(svg.node());
+  tip = owTip(el);
+});
+
+/* scatter */
+(function () {
+  document.querySelectorAll('#rate-metric').forEach((s) => s.addEventListener('change', () => dash.draw('rate-chart')));
+  dash.draw('rate-chart', (el) => {
+    if (!owStatus(el, 'heroes')) return;
+    const rows = owRows();
+    const ms = document.getElementById('rate-metric');
+    const key = (ms && ms.value) || 'paid_per_year';
+    const label = key === 'per_year' ? 'skins per year' : 'skins per year without free skins';
+    const W = el.clientWidth || 600, H = 320, m = {t: 12, r: 16, b: 28, l: 36};
+    const x = d3.scaleUtc().domain([new Date(Date.UTC(2016, 0, 1)), new Date(Date.UTC(2027, 0, 1))]).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, (d3.max(rows, (r) => r[key]) || 1) * 1.08]).nice().range([H - m.b, m.t]);
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+      .attr('aria-label', `Scatter plot of ${label} against hero release date.`);
+    svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 500 ? 4 : 8).tickSizeOuter(0));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)))
+      .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('.tick line').style('stroke', 'var(--cds-chart-grid)'));
+    const ow2 = x(new Date(Date.UTC(2022, 9, 4)));
+    svg.append('line').attr('x1', ow2).attr('x2', ow2).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '3 3');
+    svg.append('text').attr('x', ow2 - 6).attr('y', m.t + 10).attr('text-anchor', 'end').text('Overwatch 2 launch');
+    let tip = null;
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (d) => x(owParse(d.released))).attr('cy', (d) => y(d[key])).attr('r', 5)
+      .style('fill', dash.colors[0]).style('fill-opacity', 0.75).style('stroke', 'var(--color-bg)').style('stroke-width', 1)
+      .on('pointerenter pointermove', (ev, d) => tip && tip.show(ev, [d.hero, `${d.role} · released ${owDate(owParse(d.released))}`, `${d3.format('.1f')(d[key])} ${label}`, `${d.total} skins total`]))
+      .on('pointerleave', () => tip && tip.hide());
+    const top = rows.slice().sort((a, b) => b[key] - a[key]).slice(0, 3);
+    svg.append('g').selectAll('text').data(top).join('text')
+      .attr('x', (d) => x(owParse(d.released)) - 8).attr('y', (d) => y(d[key])).attr('dy', '0.35em').attr('text-anchor', 'end').attr('class', 'ow-strong')
+      .text((d) => d.hero);
+    el.replaceChildren(svg.node());
+    tip = owTip(el);
+  });
+})();
+
+/* hero stacked bars + table */
+(function () {
+  window.owSyncSort = function () {
+    document.querySelectorAll('#hero-table th[data-sort]').forEach((th) => {
+      if (th.dataset.sort === owSort.key) th.setAttribute('aria-sort', owSort.dir === 'asc' ? 'ascending' : 'descending');
+      else th.removeAttribute('aria-sort');
+    });
+    document.querySelectorAll('#sort-select').forEach((s) => {
+      if ([...s.options].some((o) => o.value === owSort.key)) s.value = owSort.key;
+    });
+    dash.draw('hero-bars');
+    dash.draw('table-body');
+  };
+  const asc = (k) => k === 'hero' || k === 'released' || k === 'role';
+  document.querySelectorAll('#sort-select').forEach((s) => s.addEventListener('change', () => {
+    window.owSort = {key: s.value, dir: asc(s.value) ? 'asc' : 'desc'};
+    owSyncSort();
+  }));
+  document.querySelectorAll('#hero-table th[data-sort] button').forEach((b) => b.addEventListener('click', () => {
+    const k = b.parentElement.dataset.sort;
+    if (owSort.key === k) owSort.dir = owSort.dir === 'asc' ? 'desc' : 'asc';
+    else window.owSort = {key: k, dir: asc(k) ? 'asc' : 'desc'};
+    owSyncSort();
+  }));
+
+  dash.draw('hero-bars', (el) => {
+    if (!owStatus(el, 'heroes')) return;
+    const rows = owSorted(owRows());
+    const W = el.clientWidth || 600, rowH = 17, left = 98, right = 34, H = rows.length * rowH + 2;
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.total) || 1]).range([0, Math.max(60, W - left - right)]);
+    const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
+      .attr('aria-label', 'Stacked bar chart of skins per hero split by rarity. First: ' + rows.slice(0, 5).map((r) => `${r.hero} ${r.total}`).join(', '));
+    let tip = null;
+    const g = svg.selectAll('g.hero').data(rows).join('g').attr('class', 'hero').attr('transform', (d, i) => `translate(0,${1 + i * rowH})`);
+    g.append('text').attr('x', left - 8).attr('y', rowH / 2).attr('dy', '0.35em').attr('text-anchor', 'end').attr('class', 'ow-strong').text((d) => d.hero);
+    g.each(function (d) {
+      let acc = 0;
+      const gg = d3.select(this);
+      owRarities.forEach((r) => {
+        const n = d[r.key]; if (!n) return;
+        gg.append('rect').attr('x', left + x(acc)).attr('y', 2).attr('height', rowH - 4).attr('width', Math.max(1, x(n) - 0.5)).style('fill', r.color);
+        acc += n;
+      });
+      gg.append('text').attr('x', left + x(acc) + 6).attr('y', rowH / 2).attr('dy', '0.35em').text(d.total);
+      gg.append('rect').attr('x', 0).attr('y', 0).attr('width', W).attr('height', rowH).style('fill', 'transparent')
+        .on('pointerenter pointermove', (ev) => tip && tip.show(ev, [
+          `${d.hero} · ${d.total} skins`,
+          ...owRarities.filter((r) => d[r.key]).map((r) => `${r.label}: ${d[r.key]}`),
+          `${d.role} · released ${owDate(owParse(d.released))}`]))
+        .on('pointerleave', () => tip && tip.hide());
+    });
+    el.replaceChildren(svg.node());
+    tip = owTip(el);
+  });
+
+  const NUMCOLS = ['total','common','rare','epic','legendary','ultra','mythic'];
+  const USDCOLS = ['usd_coins','usd_prisms','usd_bp','usd_tokens','usd_total'];
+  dash.draw('table-body', (tb) => {
+    const d = dash.data('heroes');
+    if (d.status !== 'ok') {
+      const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 18;
+      td.textContent = d.status === 'error' ? 'The table could not load its data.' : 'Loading…';
+      tr.appendChild(td); tb.replaceChildren(tr); return;
+    }
+    const rows = owSorted(d.data);
+    const f1 = d3.format('.1f'), fc = d3.format(',');
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr');
+      const cell = (txt, cls) => { const td = document.createElement('td'); td.textContent = txt; if (cls) td.className = cls; tr.appendChild(td); };
+      cell(r.hero);
+      cell(r.role, 'ow-l');
+      cell(owDate(owParse(r.released)));
+      NUMCOLS.forEach((k) => cell(fc(r[k])));
+      cell(f1(r.per_year));
+      cell(f1(r.paid_per_year));
+      USDCOLS.forEach((k) => cell(owUsd(r[k])));
+      cell(fc(r.token_hours));
+      return tr;
+    }));
+  });
+})();
+</script>
+
+<footer class="site-foot">
+  <p>Data from the <a href="https://overwatch.fandom.com/wiki/Heroes_skins">Overwatch Fandom wiki</a>, available under CC BY-SA 3.0, read on 13 Dec 2026. Unofficial fan project, not affiliated with or endorsed by Blizzard Entertainment. Overwatch is a trademark of Blizzard Entertainment, Inc.</p>
+  <p>Source code, data pipeline and methodology: <a href="https://github.com/sgtschnoodlejuice/overwatch-skin-census">github.com/sgtschnoodlejuice/overwatch-skin-census</a></p>
+</footer>
+</main>
+</body>
+</html>
